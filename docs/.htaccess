@@ -1,0 +1,34 @@
+# Para hospedagem Apache (Hostinger, HostGator, Locaweb...). Exige mod_headers e mod_rewrite.
+Options -Indexes
+ServerSignature Off
+ErrorDocument 404 /404.html
+
+# Força HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Bloqueia arquivos ocultos e de configuração (exceto .well-known)
+RewriteRule (^|/)\.(?!well-known/) - [F]
+<FilesMatch "\.(md|json|bak|old|sql|log|env|ini|sh)$">
+  Require all denied
+</FilesMatch>
+
+# Só aceita os métodos de leitura
+RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$
+RewriteRule .* - [F]
+
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'none'; connect-src 'none'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'; upgrade-insecure-requests"
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header unset X-Powered-By
+  <FilesMatch "\.(woff2|jpg|svg|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
